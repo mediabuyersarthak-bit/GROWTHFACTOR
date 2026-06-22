@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthFactor — Root Cause Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F1;--bg-2:#F3ECDD;--surface:#FFFFFF;--surface-2:#FCF9F3;--ink:#16261F;--ink-2:#103B2A;--muted:#5C6B62;--faint:#97A29A;
+ --line:#ECE4D5;--line-2:#DCD3C1;--blue:#1AA45B;--blue-deep:#0E7C3F;--glow:rgba(26,164,91,.28);--pos:#1C9B57;--neg:#DE5B49;
+ --serif:'Plus Jakarta Sans',sans-serif;--sans:'Plus Jakarta Sans',sans-serif;--mono:'Plus Jakarta Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+ background-image:radial-gradient(900px 620px at 86% -10%,rgba(26,164,91,.10),transparent 60%),radial-gradient(760px 520px at -6% 106%,rgba(240,170,60,.09),transparent 55%);}
+.app{display:grid;grid-template-columns:248px 1fr;height:100vh}
+.side{border-right:1px solid var(--line);background:linear-gradient(180deg,#FFFFFF,#FBF7EE);display:flex;flex-direction:column;padding:26px 18px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px;border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,var(--blue),var(--blue-deep));display:grid;place-items:center;box-shadow:0 6px 18px var(--glow)}
+.mark svg{width:20px;height:20px}
+.brand .nm{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1;color:var(--ink-2)}
+.brand .tg{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+.nav{margin-top:16px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}.nav::-webkit-scrollbar{width:0}
+.nlabel{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);padding:10px 10px 6px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;color:var(--muted);font-size:13px;font-weight:600;transition:.25s;position:relative}
+.nav button svg{width:17px;height:17px;opacity:.7;transition:.25s;flex:none}
+.nav button:hover{color:var(--ink-2);background:rgba(22,38,31,.045)}
+.nav button.on{color:var(--ink-2);background:rgba(26,164,91,.12)}
+.nav button.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--blue);box-shadow:0 0 10px var(--glow)}
+.nav button.on svg{opacity:1;color:var(--blue-deep)}
+.side .foot{border-top:1px solid var(--line);padding-top:16px;margin-top:8px;display:flex;align-items:center;gap:11px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#1AA45B,#0E5C32);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.foot .who{font-size:12.5px;font-weight:600;color:var(--ink)}.foot .who small{display:block;color:var(--faint);font-weight:500;font-size:10.5px}
+.main{overflow-y:auto;overflow-x:hidden;position:relative}
+.main::-webkit-scrollbar{width:9px}.main::-webkit-scrollbar-thumb{background:rgba(22,38,31,.16);border-radius:9px}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 34px;background:linear-gradient(180deg,rgba(251,248,241,.96),rgba(251,248,241,.62));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .ttl{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink-2)}.top .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.controls{display:flex;align-items:center;gap:14px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;box-shadow:0 2px 8px rgba(16,38,30,.04)}
+.seg button{all:unset;cursor:pointer;padding:8px 15px;font-size:12.5px;font-weight:600;color:var(--muted);border-radius:9px;transition:.22s}
+.seg button.on{color:#fff;background:linear-gradient(140deg,var(--blue),var(--blue-deep));box-shadow:0 6px 16px var(--glow)}
+.chip{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 9px var(--glow)}
+.view{padding:24px 34px 60px;display:none}.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view.on .reveal{opacity:0;animation:rise .5s cubic-bezier(.2,.7,.2,1) forwards}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line-2);border-radius:20px;padding:22px 26px;margin-bottom:20px;background:linear-gradient(120deg,#E9F5ED,#FBF8F1)}
+.hero::before{content:"";position:absolute;right:-60px;top:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(26,164,91,.18),transparent 65%)}
+.hero .lead{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-deep);font-weight:700;margin-bottom:10px}
+.hero h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.3;max-width:820px;color:var(--ink-2);letter-spacing:-.3px}
+.hero h2 b{font-weight:800}.hero .tag{color:var(--pos)}.hero .tag.dn{color:var(--neg)}
+.hero .mini{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}
+.hero .mini div{font-size:12px;color:var(--muted);font-weight:500}.hero .mini b{display:block;font-family:var(--mono);font-size:18px;color:var(--ink-2);font-weight:700;margin-top:4px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.35fr 1fr}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden;transition:.3s;box-shadow:0 4px 18px rgba(16,38,30,.05)}
+.card:hover{box-shadow:0 10px 28px rgba(16,38,30,.09);transform:translateY(-2px)}
+.kpi .lab{font-size:11.5px;color:var(--muted);font-weight:600}
+.kpi .val{font-family:var(--mono);font-size:24px;font-weight:700;margin-top:9px;letter-spacing:-.5px;color:var(--ink-2)}
+.kpi .row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.delta{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px}
+.delta.up{color:#147a44;background:rgba(28,155,87,.14)}.delta.dn{color:#c0432f;background:rgba(222,91,73,.14)}.delta.flat{color:var(--muted);background:rgba(22,38,31,.06)}
+.delta svg{width:11px;height:11px}.spark{height:26px;width:90px}
+.sectit{font-family:var(--serif);font-size:17px;font-weight:700;margin:26px 2px 12px;display:flex;align-items:center;gap:10px;color:var(--ink-2)}
+.sectit::after{content:"";height:1px;flex:1;background:var(--line)}
+.sectit small{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.04em}
+.hint{font-size:11.5px;color:var(--muted);margin:0 2px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hint b{color:var(--ink-2);font-weight:700}.hint .sw{display:inline-flex;align-items:center;gap:6px}.hint .sw i{width:13px;height:13px;border-radius:4px;display:inline-block}
+/* MATRIX */
+.mwrap{border:1px solid var(--line);border-radius:18px;overflow:auto;max-height:74vh;background:var(--surface);box-shadow:0 4px 18px rgba(16,38,30,.05)}
+.mwrap::-webkit-scrollbar{height:10px;width:10px}.mwrap::-webkit-scrollbar-thumb{background:rgba(22,38,31,.18);border-radius:8px}.mwrap::-webkit-scrollbar-corner{background:transparent}
+table.matrix{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.matrix th,.matrix td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.matrix thead th{position:sticky;top:0;z-index:3;background:#FBF7EE;color:var(--muted);font-weight:700;font-size:10px;letter-spacing:.04em;border-bottom:1px solid var(--line-2)}
+.matrix thead th.cur{color:var(--ink-2);background:#E9F5ED}
+.matrix .mname{position:sticky;left:0;z-index:2;background:#FBF7EE;text-align:left;font-family:var(--sans);font-weight:600;color:var(--ink);min-width:188px;box-shadow:1px 0 0 var(--line-2)}
+.matrix thead th.mname{z-index:5}
+.matrix tr.sec td{background:rgba(26,164,91,.10);font-family:var(--sans);font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-deep);text-align:left}
+.matrix tr.sec .mname{background:#EFEADC;color:var(--blue-deep)}
+.matrix tbody tr:hover td{outline:1px solid rgba(26,164,91,.3);outline-offset:-1px}
+.matrix td.cur{font-weight:700;color:var(--ink-2)}
+.matrix .tcell{text-align:center;min-width:96px}
+.matrix .mname.lead{padding-left:14px}
+/* charts/funnel */
+.chart-card{padding:20px 22px}.chart-card h4{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;color:var(--ink-2)}.chart-card h4 span{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:600}
+.legend{display:flex;gap:16px;margin-top:6px}.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:3px}
+.funnel{display:flex;flex-direction:column;gap:13px}
+.stage .srow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:12px}
+.stage .srow .nm{font-size:13px;font-weight:600;color:var(--ink-2)}
+.stage .srow .ct{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.stage .track{height:28px;border-radius:9px;background:var(--bg-2);overflow:hidden}
+.stage .fill{height:100%;border-radius:9px;background:linear-gradient(90deg,rgba(26,164,91,.95),rgba(14,124,63,.72));transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.view.on .stage .fill{transform:scaleX(1)}
+.stage.warn .fill{background:linear-gradient(90deg,rgba(222,91,73,.95),rgba(178,52,40,.72))}
+.stage.warn .srow .ct{color:var(--neg)}
+.stage.warn .track{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(222,91,73,.45)}50%{box-shadow:0 0 0 7px rgba(222,91,73,0)}}
+.conv{display:flex;align-items:center;gap:8px;padding:2px 0 2px 16px;font-size:11px;color:var(--muted)}
+.conv .pc{font-family:var(--mono);color:var(--ink-2);font-weight:700}.conv .d{font-family:var(--mono);font-weight:700}.conv .d.up{color:var(--pos)}.conv .d.dn{color:var(--neg)}
+.flag{margin-left:8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--neg);font-weight:700}
+.diag{background:linear-gradient(160deg,#F1F8F3,#FFFFFF);border:1px solid var(--line-2);border-radius:18px;padding:22px;box-shadow:0 4px 18px rgba(16,38,30,.05)}
+.diag .h{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-deep);font-weight:700;margin-bottom:14px}
+.cause{display:flex;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}.cause:last-child{border:0}
+.cause .rk{font-family:var(--mono);font-size:12px;color:#fff;font-weight:700;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--blue)}
+.cause.primary .rk{background:var(--neg)}.cause .tx{font-size:13px;line-height:1.5;color:var(--ink)}.cause .tx b{font-weight:700;color:var(--ink-2)}.cause .tx small{color:var(--muted);display:block;margin-top:2px;font-size:11.5px}
+.cause .amt{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:13px}.amt.dn{color:var(--neg)}.amt.up{color:var(--pos)}
+.proto{position:fixed;top:14px;right:16px;z-index:1000;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--faint);border:1px solid var(--line);padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.75)}
+.rl{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:17px;transition:.2s;box-shadow:0 2px 8px rgba(16,38,30,.04)}
+.rl:hover{color:var(--blue-deep);border-color:var(--blue);background:#F1F8F3}
+.rl.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.app{grid-template-columns:72px 1fr}.brand .nm,.brand .tg,.nlabel,.nav button span,.foot .who{display:none}.nav button{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="proto" id="status">PROTOTYPE · SAMPLE DATA</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M3 17l5-6 4 4 6-9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6h4v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="nm">GrowthFactor</div><div class="tg">Root Cause Intelligence</div></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot"><div class="avatar">GS</div><div class="who">GrowthStudioz<small>Acme D2C · Owner</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><div class="ttl" id="vtitle">Executive Overview</div><div class="sub" id="vsub"></div></div>
+      <div class="controls"><button id="connect" class="rl" title="Connect your Google Sheet (one time)">&#9881;</button><button id="reload" class="rl" title="Reload data from your sheet">&#8635;</button><div class="chip"><i></i><span id="cmp"></span></div>
+        <div class="seg" id="seg"><button data-p="weekly" class="on">Weekly</button><button data-p="monthly">Monthly</button><button data-p="quarterly">Quarterly</button></div></div>
+    </header>
+    <section class="view on" id="overview"></section>
+    <section class="view" id="rootcause"></section>
+    <section class="view" id="metatop"></section>
+    <section class="view" id="metalow"></section>
+    <section class="view" id="metadpa"></section>
+    <section class="view" id="shopify"></section>
+    <section class="view" id="products"></section>
+    <section class="view" id="landing"></section>
+    <section class="view" id="google"></section>
+    <section class="view" id="geo"></section>
+  </main>
+</div>
+<script>
+const I={grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 7 4-16 2 9h6"/></svg>',
+ up2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c2.5 0 3.5-8 6-8s3.5 8 6 8 2-4 4-4"/></svg>',
+ dn2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l6 6 4-4 8 8"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg>',
+ dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/></svg>'};
+const NAV=[['Diagnose'],['overview','Executive Overview',I.grid],['rootcause','Root Cause',I.pulse],['Meta Ads'],['metatop','Meta · Top of Funnel',I.up2],['metalow','Meta · Lower Funnel',I.dn2],['metadpa','Meta · DPA / Catalog',I.tag],['Store'],['shopify','Shopify',I.bag],['products','Products',I.box],['landing','Landing Pages',I.doc],['Acquisition'],['google','Google Ads',I.search],['Explore'],['geo','Geography',I.globe]];
+document.getElementById('nav').innerHTML=NAV.map(n=>n.length===1?`<div class="nlabel">${n[0]}</div>`:`<button data-v="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join('');
+
+/* ============ SEEDED TIME-SERIES GENERATOR (stands in for your sheet) ============ */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const PRODUCTS=[['Hydra Serum',.34,'Treatments'],['Day Cream',.25,'Moisturizers'],['Cleanser',.11,'Cleansers'],['Night Oil',.09,'Treatments'],['Eye Balm',.06,'Eye Care']];
+const GEOS=[['Los Angeles','California','US',.14],['San Francisco','California','US',.09],['New York','New York','US',.15],['Austin','Texas','US',.08],['London','England','UK',.13],['Manchester','England','UK',.07],['Toronto','Ontario','CA',.10],['Sydney','New South Wales','AU',.07]];
+const LANDING=[['Homepage  /',.27],['/products/hydra-serum',.19],['/collections/bestsellers',.16],['/products/day-cream',.12],['/pages/skin-quiz',.10],['/collections/new-in',.09]];
+function genSide(r,o){ // o: params for this period
+ const spend=o.spend, cpm=o.cpm, ctr=o.ctr, hook=o.hook, hold=o.hold, atcRate=o.atcRate, aov=o.aov;
+ const impr=Math.round(spend/cpm*1000), reach=Math.round(impr/(1.40+(r()-.5)*.05));
+ const clicks=Math.round(impr*ctr), outbound=Math.round(clicks*0.92);
+ const v3s=Math.round(impr*hook), thru=Math.round(impr*hold);
+ const lpv=Math.round(outbound*(0.80+(r()-.5)*.03)), vc=Math.round(lpv*0.70);
+ const atc=Math.round(lpv*atcRate), ic=Math.round(atc*(0.60+(r()-.5)*.03));
+ const pay=Math.round(ic*0.85), purch=Math.round(ic*(0.55+(r()-.5)*.03));
+ const pv=Math.round(purch*aov*o.roasMul);
+ const sessions=Math.round(lpv*1.65+(r()-.5)*lpv*0.1), orders=Math.round(purch/0.70);
+ const gross=Math.round(orders*aov), disc=Math.round(gross*0.05), ret=Math.round(gross*0.045), net=gross-disc-ret, cogs=Math.round(gross*0.35);
+ const gc=Math.round(spend*0.18), gimpr=Math.round(gc/17*1000), gclk=Math.round(gimpr*0.033), gcv=Math.round(gclk*(0.045+(r()-.5)*.006)), gval=Math.round(gcv*aov*1.4);
+ return {meta:{spend,impr,reach,clicks,outbound,v3s,thru,lpv,vc,atc,ic,pay,purch,pv},
+  shop:{sessions,orders,gross,disc,ret,net,total:gross,retRate:0.27+(r()-.5)*.03,cogs},
+  goog:{cost:gc,impr:gimpr,clicks:gclk,conv:gcv,convVal:gval}};}
+function generate(type){
+ const r=rng(type==='weekly'?11:type==='monthly'?23:37);
+ let n,labels=[];
+ if(type==='weekly'){n=25;for(let i=0;i<n;i++)labels.push('W'+(i+1));}
+ else if(type==='monthly'){n=12;const ms=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];labels=ms.slice();}
+ else{n=8;const qs=['Q3 24','Q4 24','Q1 25','Q2 25','Q3 25','Q4 25','Q1 26','Q2 26'];labels=qs.slice();}
+ const series=[];
+ for(let i=0;i<n;i++){const t=n>1?i/(n-1):0;let o;
+  if(type==='weekly'){const late=i>=n-2?(i-(n-3)):0;
+   o={spend:7600+(r()-.5)*700,cpm:12+(r()-.5)*1.0+late*3.4,ctr:0.0145+(r()-.5)*0.0014,hook:0.285+(r()-.5)*0.018,hold:0.082+(r()-.5)*0.007,atcRate:0.122+(r()-.5)*0.008-late*0.038,aov:63+(r()-.5)*2.5,roasMul:1.0};}
+  else if(type==='monthly'){
+   o={spend:30000+t*9000+(r()-.5)*1500,cpm:13.6-t*1.0+(r()-.5)*0.5,ctr:0.0140+t*0.0012+(r()-.5)*0.001,hook:0.278+t*0.016+(r()-.5)*0.01,hold:0.080+t*0.006+(r()-.5)*0.004,atcRate:0.095+t*0.028+(r()-.5)*0.006,aov:61+t*3.5+(r()-.5)*1.5,roasMul:1.0};}
+  else{const margin=i>=n-3?(i-(n-4)):0;
+   o={spend:62000+t*70000+(r()-.5)*4000,cpm:11.0+margin*1.4+(r()-.5)*0.6,ctr:0.0150-t*0.0005+(r()-.5)*0.0008,hook:0.292-t*0.012+(r()-.5)*0.008,hold:0.086-t*0.005+(r()-.5)*0.004,atcRate:0.118-margin*0.006+(r()-.5)*0.006,aov:62+t*3+(r()-.5)*1.5,roasMul:1.0};}
+  series.push(genSide(r,o));}
+ const totals=series.map(s=>s.shop.total);
+ const sTotals=series.map(s=>s.shop.sessions);
+ const productSeries=PRODUCTS.map(([nm,sh,tp],pi)=>{const rr=rng(100+pi);const drop=nm==='Hydra Serum';
+  return {name:nm,type:tp,vals:totals.map((tt,i)=>Math.round(tt*sh*(1+(rr()-.5)*0.18)*(drop&&type==='weekly'&&i>=n-2?0.78:1)))};});
+ const geoSeries=GEOS.map(([cy,rgn,ct,sh],gi)=>{const rr=rng(200+gi);const rise=cy==='London';
+  return {city:cy,region:rgn,country:ct,vals:totals.map((tt,i)=>Math.round(tt*sh*(1+(rr()-.5)*0.16)*(rise?(1+i/n*0.25):1)))};});
+ const landingSeries=LANDING.map(([pg,sh],li)=>{const rr=rng(300+li);return {label:pg,vals:sTotals.map(ss=>Math.round(ss*sh*(1+(rr()-.5)*0.15)))};});
+ const mt={spend:0,impr:0,purch:0,pv:0};series.forEach(s=>{mt.spend+=s.meta.spend;mt.impr+=s.meta.impr;mt.purch+=s.meta.purch;mt.pv+=s.meta.pv;});
+ const shareSum=PRODUCTS.reduce((a,p)=>a+p[1],0),eff=[1.18,1.0,0.74,0.92,1.08];
+ const productDPA=PRODUCTS.map(([nm,sh,tp],i)=>{const w=sh/shareSum;const spend=mt.spend*w;const impr=mt.impr*w;const purch=Math.max(1,Math.round(mt.purch*w*eff[i]));const metaRev=mt.pv*w*eff[i];const shopRev=productSeries[i].vals.reduce((a,b)=>a+b,0);return {name:nm,type:tp,spend,impr,purch,metaRev,shopRev,cpm:spend/impr*1000,cpa:spend/purch,roas:metaRev/spend,metaShare:metaRev/shopRev};}).sort((a,b)=>b.shopRev-a.shopRev);
+ const sub=type==='weekly'?n+' weeks · year to date':type==='monthly'?'Trailing '+n+' months':'Trailing '+n+' quarters';
+ return {labels,series,productSeries,geoSeries,landingSeries,productDPA,sub,range:labels[0]+' – '+labels[n-1]};}
+
+/* ============ METRIC ENGINE ============ */
+function mMeta(m){return {spend:m.spend,impressions:m.impr,reach:m.reach,frequency:m.impr/m.reach,cpm:m.spend/m.impr*1000,costPer1kReach:m.spend/m.reach*1000,linkClicks:m.clicks,ctr:m.clicks/m.impr,outboundClicks:m.outbound,outboundCtr:m.outbound/m.impr,cpc:m.spend/m.clicks,v3s:m.v3s,thru:m.thru,hookRate:m.v3s/m.impr,holdRate:m.thru/m.impr,lpv:m.lpv,costPerLpv:m.spend/m.lpv,lpvRate:m.lpv/m.outbound,viewContent:m.vc,vcRate:m.vc/m.lpv,vcToAtc:m.atc/m.vc,atc:m.atc,atcRate:m.atc/m.lpv,ic:m.ic,checkoutRate:m.ic/m.atc,addPayment:m.pay,paymentRate:m.pay/m.ic,payToPurchase:m.purch/m.pay,purchases:m.purch,purchaseRate:m.purch/m.ic,cpa:m.spend/m.purch,purchaseValue:m.pv,roas:m.pv/m.spend};}
+function mShop(s,ts){return {sessions:s.sessions,orders:s.orders,grossSales:s.gross,discounts:s.disc,returns:s.ret,netSales:s.net,totalSales:s.total,aov:s.total/s.orders,cvr:s.orders/s.sessions,returningRate:s.retRate,contribution:s.net-s.cogs-ts};}
+function mGoog(g){return {cost:g.cost,impressions:g.impr,clicks:g.clicks,ctr:g.clicks/g.impr,avgCpc:g.cost/g.clicks,avgCpm:g.cost/g.impr*1000,conversions:g.conv,convValue:g.convVal,costPerConv:g.cost/g.conv,convRate:g.conv/g.clicks,roas:g.convVal/g.cost};}
+function mBiz(s,meta,ts){return {revenue:s.total,netRevenue:s.net,contribution:s.net-s.cogs-ts,orders:s.orders,sessions:s.sessions,cvr:s.orders/s.sessions,aov:s.total/s.orders,totalSpend:ts,mer:s.total/ts,metaRoas:meta.pv/meta.spend};}
+function build(side){const ts=side.meta.spend+side.goog.cost;return {meta:mMeta(side.meta),shop:mShop(side.shop,ts),goog:mGoog(side.goog),biz:mBiz(side.shop,side.meta,ts)};}
+
+/* ============ LIVE GOOGLE SHEET CONNECTION ============
+   No code, no Claude, no credits. Click the gear button (top right), paste your
+   Google Sheet link once. It is saved in this browser. After that: edit the sheet,
+   refresh the page (or hit reload), and the dashboard updates itself. That's the automation. */
+let SHEET_ID='';try{SHEET_ID=localStorage.getItem('gf_sheet_id')||'';}catch(e){}
+const COGS_PCT = 0.35; /* gross-margin assumption used for Contribution (no COGS column on the sheet) */
+const TABS={meta:'Meta Ads',dpa:'Meta DPA – Products',shop:'Shopify',prod:'Shopify Products',land:'Shopify Landing Pages',loc:'Shopify Locations',goog:'Google Ads'};
+let SHEET_CACHE=null;
+function parseCSV(t){const rows=[];let i=0,f='',row=[],q=false;while(i<t.length){const c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+ else{if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}else if(c!=='\r')f+=c;}i++;}
+ if(f.length||row.length){row.push(f);rows.push(row);}const header=(rows.shift()||[]).map(h=>h.trim());return {header,rows};}
+function idxOf(h,names){for(const n of names){const i=h.findIndex(x=>x.toLowerCase()===n.toLowerCase());if(i>=0)return i;}return -1;}
+function gNum(v){if(v==null)return 0;const n=parseFloat(String(v).replace(/[$,%\s]/g,''));return isFinite(n)?n:0;}
+function gDate(v){if(!v)return null;const m=String(v).match(/Date\((\d+),(\d+),(\d+)/);if(m)return new Date(+m[1],+m[2],+m[3]);const d=new Date(v);return isNaN(d)?null:d;}
+async function fetchTab(name){const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`;const r=await fetch(u);if(!r.ok)throw new Error(name);return parseCSV(await r.text());}
+async function fetchAll(){if(SHEET_CACHE)return SHEET_CACHE;const ks=Object.keys(TABS);const got=await Promise.all(ks.map(k=>fetchTab(TABS[k]).catch(()=>({header:[],rows:[]}))));SHEET_CACHE={};ks.forEach((k,i)=>SHEET_CACHE[k]=got[i]);return SHEET_CACHE;}
+function mondayOf(d){const x=new Date(d.getTime());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function bucketOf(d,P){if(P==='weekly'){const m=mondayOf(d);return {key:m.toISOString().slice(0,10),label:MON[m.getMonth()]+' '+m.getDate(),sort:m.getTime()};}
+ if(P==='monthly')return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:MON[d.getMonth()]+" '"+String(d.getFullYear()).slice(2),sort:d.getFullYear()*12+d.getMonth()};
+ const q=Math.floor(d.getMonth()/3)+1;return {key:d.getFullYear()+'-Q'+q,label:'Q'+q+" '"+String(d.getFullYear()).slice(2),sort:d.getFullYear()*4+q};}
+function rowsToObjs(tab,map){const {header,rows}=tab;const idx={};for(const k in map)idx[k]=idxOf(header,map[k]);return rows.filter(r=>r.length>1).map(r=>{const o={};for(const k in idx)o[k]=idx[k]>=0?r[idx[k]]:undefined;return o;});}
+function buildFromData(P,data){
+ const META={date:['Day','Date'],spend:['Amount spent (USD)','Amount spent'],impr:['Impressions'],reach:['Reach'],clicks:['Link clicks'],outbound:['Outbound clicks'],v3s:['3-second video plays'],thru:['ThruPlays'],lpv:['Landing page views'],vc:['View content','Content views'],atc:['Adds to cart'],ic:['Checkouts initiated'],pay:['Adds of payment info'],purch:['Purchases'],pv:['Purchases conversion value']};
+ const SHOPM={date:['Day','Date'],sessions:['Sessions'],orders:['Orders'],gross:['Gross sales'],disc:['Discounts'],ret:['Returns'],net:['Net sales'],total:['Total sales'],retRate:['Returning customer rate']};
+ const GOOGM={date:['Day','Date'],cost:['Cost'],impr:['Impr.','Impressions'],clicks:['Clicks'],conv:['Conversions'],convVal:['Conv. value','Conversion value']};
+ const metaR=rowsToObjs(data.meta,META),shopR=rowsToObjs(data.shop,SHOPM),googR=rowsToObjs(data.goog,GOOGM);
+ const buckets={};
+ const ensure=b=>{if(!buckets[b.key])buckets[b.key]={key:b.key,label:b.label,sort:b.sort,meta:{spend:0,impr:0,reach:0,clicks:0,outbound:0,v3s:0,thru:0,lpv:0,vc:0,atc:0,ic:0,pay:0,purch:0,pv:0},shop:{sessions:0,orders:0,gross:0,disc:0,ret:0,net:0,total:0,_rr:0,_rc:0},goog:{cost:0,impr:0,clicks:0,conv:0,convVal:0}};return buckets[b.key];};
+ metaR.forEach(o=>{const d=gDate(o.date);if(!d)return;const b=ensure(bucketOf(d,P));['spend','impr','reach','clicks','outbound','v3s','thru','lpv','atc','ic','pay','purch','pv'].forEach(f=>b.meta[f]+=gNum(o[f]));b.meta.vc+=o.vc!==undefined?gNum(o.vc):Math.round(gNum(o.lpv)*0.7);});
+ shopR.forEach(o=>{const d=gDate(o.date);if(!d)return;const b=ensure(bucketOf(d,P));['sessions','orders','gross','disc','ret','net','total'].forEach(f=>b.shop[f]+=gNum(o[f]));let rr=gNum(o.retRate);if(rr>1)rr/=100;b.shop._rr+=rr;b.shop._rc++;});
+ googR.forEach(o=>{const d=gDate(o.date);if(!d)return;const b=ensure(bucketOf(d,P));['cost','impr','clicks','conv','convVal'].forEach(f=>b.goog[f]+=gNum(o[f]));});
+ const keys=Object.values(buckets).sort((a,b)=>a.sort-b.sort);const labels=keys.map(b=>b.label);
+ const order={};keys.forEach((b,i)=>order[b.key]=i);const keyByDate=d=>bucketOf(d,P).key;
+ const series=keys.map(b=>{const net=b.shop.net||(b.shop.gross-b.shop.disc-b.shop.ret);const total=b.shop.total||b.shop.gross;return {meta:b.meta,shop:{sessions:b.shop.sessions,orders:b.shop.orders,gross:b.shop.gross,disc:b.shop.disc,ret:b.shop.ret,net:net,total:total,retRate:b.shop._rc?b.shop._rr/b.shop._rc:0,cogs:b.shop.gross*COGS_PCT},goog:b.goog};});
+ const itemSeries=(rows,map,nameKey,valKey)=>{const objs=rowsToObjs(rows,map);const m={};objs.forEach(o=>{const d=gDate(o.date);if(!d)return;const k=keyByDate(d);if(!(k in order))return;const nm=(o[nameKey]||'').trim();if(!nm)return;if(!m[nm])m[nm]={o,vals:keys.map(()=>0)};m[nm].vals[order[k]]+=gNum(o[valKey]);});return m;};
+ const pm=itemSeries(data.prod,{date:['Week starting','Week','Day'],name:['Product title','Product name','Product'],type:['Product type','Type'],revenue:['Total sales','Net sales','Gross sales']},'name','revenue');
+ const productSeries=Object.keys(pm).map(nm=>({name:nm,type:((pm[nm].o.type||'Other').trim()||'Other'),vals:pm[nm].vals}));
+ const lm=itemSeries(data.land,{date:['Week starting'],page:['Landing page','Landing Page'],sessions:['Sessions']},'page','sessions');
+ const landingSeries=Object.keys(lm).map(pg=>({label:pg,vals:lm[pg].vals}));
+ const lcObjs=rowsToObjs(data.loc,{date:['Week starting'],city:['City'],region:['Region'],country:['Country'],revenue:['Total sales','Net sales']});const gmm={};
+ lcObjs.forEach(o=>{const d=gDate(o.date);if(!d)return;const k=keyByDate(d);if(!(k in order))return;const city=(o.city||'').trim();if(!city)return;const key=city+'|'+(o.region||'')+'|'+(o.country||'');if(!gmm[key])gmm[key]={city,region:(o.region||'').trim(),country:(o.country||'').trim(),vals:keys.map(()=>0)};gmm[key].vals[order[k]]+=gNum(o.revenue);});
+ const geoSeries=Object.values(gmm);
+ const dObjs=rowsToObjs(data.dpa,{date:['Week starting'],name:['Product name','Product title','Product'],spend:['Amount spent (USD)','Amount spent'],impr:['Impressions'],purch:['Purchases'],metaRev:['Purchases conversion value','Purchase value']});const dm={};
+ dObjs.forEach(o=>{const d=gDate(o.date);if(!d)return;const nm=(o.name||'').trim();if(!nm)return;if(!dm[nm])dm[nm]={name:nm,spend:0,impr:0,purch:0,metaRev:0};dm[nm].spend+=gNum(o.spend);dm[nm].impr+=gNum(o.impr);dm[nm].purch+=gNum(o.purch);dm[nm].metaRev+=gNum(o.metaRev);});
+ const shopRevByName={},typeByName={};productSeries.forEach(p=>{shopRevByName[p.name]=p.vals.reduce((a,b)=>a+b,0);typeByName[p.name]=p.type;});
+ const productDPA=Object.values(dm).map(r=>{const shopRev=shopRevByName[r.name]||0;return {name:r.name,type:typeByName[r.name]||'Other',spend:r.spend,impr:r.impr,purch:r.purch||0,metaRev:r.metaRev,shopRev,cpm:r.impr?r.spend/r.impr*1000:0,cpa:r.purch?r.spend/r.purch:0,roas:r.spend?r.metaRev/r.spend:0,metaShare:shopRev?r.metaRev/shopRev:0};}).sort((a,b)=>b.shopRev-a.shopRev);
+ const sub=keys.length+(P==='weekly'?' weeks':P==='monthly'?' months':' quarters')+' · from your sheet';
+ return {labels,series,productSeries,geoSeries,landingSeries,productDPA,sub,range:(labels[0]||'')+' – '+(labels[labels.length-1]||'')};}
+
+/* ============ STATE + HELPERS ============ */
+let P='weekly',GEN,COMP,C,Q,LAST;
+function setStatus(m){const el=$('#status');if(el)el.textContent=m==='live'?'● LIVE · GOOGLE SHEET':'PROTOTYPE · SAMPLE DATA';}
+async function recompute(){let g=null;if(SHEET_ID){try{const data=await fetchAll();g=buildFromData(P,data);if(!g.series||!g.series.length)throw new Error('no rows');setStatus('live');}catch(e){console.warn('Sheet load failed, using sample data:',e);g=null;}}if(!g){g=generate(P);setStatus('sample');}GEN=g;COMP=GEN.series.map(build);LAST=COMP.length-1;C=COMP[LAST];Q=COMP[LAST-1]||COMP[LAST];}
+const $=s=>document.querySelector(s);
+const money=(n,d=0)=>!isFinite(n)?'—':(n<0?'-$':'$')+Math.abs(Number(n)).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const num=n=>!isFinite(n)?'—':Number(Math.round(n)).toLocaleString('en-US');
+const pct=(n,d=1)=>!isFinite(n)?'—':(n*100).toFixed(d)+'%';
+const mult=n=>!isFinite(n)?'—':n.toFixed(2)+'x';
+const chg=(c,p)=>p===0||p==null?0:(c-p)/p;
+function fmtVal(v,f){if(typeof v==='number'&&!isFinite(v))return '—';return f==='money'?money(v):f==='money2'?money(v,2):f==='moneyK'?'$'+(v/1000).toFixed(1)+'k':f==='num'?num(v):f==='pct'?pct(v):f==='pct2'?pct(v,2):f==='mult'?mult(v):f==='ratio'?v.toFixed(2):v;}
+function deltaTag(c,p,goodUp){const r=chg(c,p);if(Math.abs(r)<0.0005)return `<span class="delta flat">0.0%</span>`;const good=(r>=0)===goodUp;return `<span class="delta ${good?'up':'dn'}">${r>=0?I.up:I.dn}${(Math.abs(r)*100).toFixed(1)}%</span>`;}
+function spark(arr){const w=90,h=26,mn=Math.min(...arr),mx=Math.max(...arr),rg=mx-mn||1;const pts=arr.map((v,i)=>[i/(arr.length-1)*w,h-((v-mn)/rg)*(h-6)-3]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');const up=arr[arr.length-1]>=arr[0];return `<svg class="spark" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="${up?'var(--pos)':'var(--neg)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="2.4" fill="${up?'var(--pos)':'var(--neg)'}"/></svg>`;}
+function areaChart(series,labels,id){const w=760,h=230,pl=46,pb=24,pt=12;const all=series.flatMap(s=>s.data);const mx=Math.max(...all)*1.08,mn=Math.min(...all,0);const X=i=>pl+i/(labels.length-1)*(w-pl-12);const Y=v=>pt+(1-(v-mn)/(mx-mn))*(h-pt-pb);
+ let grid='';for(let g=0;g<=4;g++){const y=pt+g/4*(h-pt-pb);grid+=`<line x1="${pl}" y1="${y}" x2="${w-12}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+3}" text-anchor="end" fill="var(--faint)" font-size="9" font-family="var(--mono)">${money(mx-(mx-mn)*g/4)}</text>`;}
+ let lab='';labels.forEach((l,i)=>{if(labels.length<=12||i%2===0)lab+=`<text x="${X(i)}" y="${h-7}" text-anchor="middle" fill="var(--faint)" font-size="9" font-family="var(--mono)">${l}</text>`;});
+ let paths='';series.forEach((s,si)=>{const ld=s.data.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');const ar=ld+`L ${X(labels.length-1)} ${h-pb} L ${pl} ${h-pb} Z`;paths+=`<path d="${ar}" fill="url(#g${si}${id})"/><path d="${ld}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;});
+ const defs=series.map((s,si)=>`<linearGradient id="g${si}${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="${si?0:.26}"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('');
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><defs>${defs}</defs>${grid}${paths}${lab}</svg>`;}
+function tintStyle(c,p,goodUp){if(goodUp===null||p==null||p===0)return '';const r=(c-p)/p;if(Math.abs(r)<0.004)return '';const good=(r>=0)===goodUp;const a=Math.min(Math.abs(r)/0.12,1)*0.28;return `background:rgba(${good?'28,155,87':'222,91,73'},${a.toFixed(3)})`;}
+
+/* ============ MATRIX (metric rows x period columns) ============ */
+function matrix(rows,channel){
+ const labels=GEN.labels;
+ let head=`<thead><tr><th class="mname">Metric</th>`+labels.map((l,i)=>`<th class="${i===LAST?'cur':''}">${l}</th>`).join('')+`<th class="tcell">Trend</th></tr></thead>`;
+ let body=rows.map(r=>{
+  if(r[0]==='SEC')return `<tr class="sec"><td class="mname">${r[1]}</td>`+labels.map(()=>'<td></td>').join('')+`<td></td></tr>`;
+  const[lab,key,fmt,good]=r;const arr=COMP.map(c=>c[channel][key]);
+  let cells='';arr.forEach((v,i)=>{const p=i>0?arr[i-1]:null;const rr=p?chg(v,p):0;const tip=`${labels[i]}: ${fmtVal(v,fmt)}${p?'  ('+(rr>=0?'+':'−')+(Math.abs(rr)*100).toFixed(1)+'% vs '+labels[i-1]+')':''}`;cells+=`<td class="${i===LAST?'cur':''}" style="${tintStyle(v,p,good)}" title="${tip}">${fmtVal(v,fmt)}</td>`;});
+  return `<tr><td class="mname lead">${lab}</td>${cells}<td class="tcell">${spark(arr)}</td></tr>`;
+ }).join('');
+ return `<div class="mwrap reveal"><table class="matrix">${head}<tbody>${body}</tbody></table></div>`;}
+function matrixItems(items,fmt,headerName){
+ const labels=GEN.labels;
+ let head=`<thead><tr><th class="mname">${headerName}</th>`+labels.map((l,i)=>`<th class="${i===LAST?'cur':''}">${l}</th>`).join('')+`<th class="tcell">Trend</th></tr></thead>`;
+ let body=items.map(it=>{const arr=it.vals;let cells='';arr.forEach((v,i)=>{const p=i>0?arr[i-1]:null;const rr=p?chg(v,p):0;const tip=`${labels[i]}: ${fmtVal(v,fmt)}${p?'  ('+(rr>=0?'+':'−')+(Math.abs(rr)*100).toFixed(1)+'%)':''}`;cells+=`<td class="${i===LAST?'cur':''}" style="${tintStyle(v,p,true)}" title="${tip}">${fmtVal(v,fmt)}</td>`;});
+  return `<tr><td class="mname lead">${it.label}</td>${cells}<td class="tcell">${spark(arr)}</td></tr>`;}).join('');
+ return `<div class="mwrap reveal"><table class="matrix">${head}<tbody>${body}</tbody></table></div>`;}
+function aggregate(series,keyFn,labelFn){const map={};series.forEach(g=>{const k=keyFn(g);if(!map[k])map[k]={label:labelFn(g),vals:g.vals.slice()};else map[k].vals=map[k].vals.map((v,i)=>v+g.vals[i]);});return Object.values(map).sort((a,b)=>b.vals[b.vals.length-1]-a.vals[a.vals.length-1]);}
+let geoLevel='city';
+function setGeoLevel(l){geoLevel=l;renderGeo();const el=$('#geo');el.querySelectorAll('.reveal').forEach((x,i)=>x.style.animationDelay=(i*55)+'ms');}
+window.setGeoLevel=setGeoLevel;
+const HINT=`<div class="hint"><b>How to read:</b> each column is one period across the full timeline. <span class="sw"><i style="background:rgba(116,224,184,.5)"></i>green = improved vs prior</span><span class="sw"><i style="background:rgba(240,138,146,.5)"></i>red = declined vs prior</span> · hover a cell for exact change · last column is the latest period.</div>`;
+
+/* ============ DECOMP + FUNNEL (latest vs prior) ============ */
+function decompose(){const S=[C.biz.sessions,Q.biz.sessions],V=[C.biz.cvr,Q.biz.cvr],A=[C.biz.aov,Q.biz.aov];let a=[{name:'Sessions',val:(S[0]-S[1])*V[1]*A[1]},{name:'Conversion Rate',val:S[0]*(V[0]-V[1])*A[1]},{name:'AOV',val:S[0]*V[0]*(A[0]-A[1])}];a.forEach(o=>o.sign=o.val>=0?1:-1);a.sort((x,y)=>Math.abs(y.val)-Math.abs(x.val));return a;}
+function funnelStages(){const fc=[['Impressions',C.meta.impressions,Q.meta.impressions],['Link Clicks',C.meta.linkClicks,Q.meta.linkClicks],['Landing Page Views',C.meta.lpv,Q.meta.lpv],['Add to Cart',C.meta.atc,Q.meta.atc],['Initiate Checkout',C.meta.ic,Q.meta.ic],['Purchases',C.meta.purchases,Q.meta.purchases]];const out=fc.map((f,i)=>({name:f[0],cur:f[1],prev:f[2],rate:i?f[1]/fc[i-1][1]:null,pr:i?f[2]/fc[i-1][2]:null,toName:i?fc[i-1][0]:null}));out.forEach(s=>s.rChg=s.rate!=null?chg(s.rate,s.pr):0);let w=-1,wv=-0.01;out.forEach((s,i)=>{if(s.rate!=null&&s.rChg<wv){wv=s.rChg;w=i;}});out.forEach((s,i)=>s.warn=i===w);return out;}
+
+/* ============ METRIC CONFIGS ============ */
+const BIZ=[['SEC','Sales & Profit'],['Revenue','revenue','money',true],['Net Revenue','netRevenue','money',true],['Contribution','contribution','money',true],['Total Ad Spend','totalSpend','money',null],['Blended MER','mer','mult',true],['Meta ROAS','metaRoas','mult',true],['SEC','Volume & Conversion'],['Orders','orders','num',true],['Sessions','sessions','num',true],['Conversion Rate','cvr','pct2',true],['AOV','aov','money2',true]];
+const MTOP=[['SEC','Spend & Delivery'],['Amount Spent','spend','money',null],['Impressions','impressions','num',true],['Reach','reach','num',true],['Frequency','frequency','ratio',false],['CPM','cpm','money2',false],['Cost / 1k Reach','costPer1kReach','money2',false],['SEC','Clicks & Engagement'],['Link Clicks','linkClicks','num',true],['CTR (link)','ctr','pct2',true],['Outbound Clicks','outboundClicks','num',true],['Outbound CTR','outboundCtr','pct2',true],['CPC (link)','cpc','money2',false],['SEC','Creative / Video'],['3-sec Plays','v3s','num',true],['ThruPlays','thru','num',true],['Hook Rate','hookRate','pct',true],['Hold Rate','holdRate','pct',true]];
+const MLOW=[['SEC','Site & Cart (volume)'],['Landing Page Views','lpv','num',true],['Cost / LPV','costPerLpv','money2',false],['View Content','viewContent','num',true],['Add to Cart','atc','num',true],['SEC','Checkout & Purchase (volume)'],['Initiate Checkout','ic','num',true],['Add Payment Info','addPayment','num',true],['Purchases','purchases','num',true],['SEC','Step Conversions (%)'],['Outbound → LPV','lpvRate','pct',true],['LPV → View Content','vcRate','pct',true],['View Content → ATC','vcToAtc','pct',true],['LPV → ATC','atcRate','pct',true],['ATC → Checkout','checkoutRate','pct',true],['Checkout → Payment Info','paymentRate','pct',true],['Payment Info → Purchase','payToPurchase','pct',true],['Checkout → Purchase','purchaseRate','pct',true],['SEC','Outcome'],['CPA','cpa','money2',false],['Purchase Value','purchaseValue','money',true],['ROAS','roas','mult',true]];
+const SHOP=[['SEC','Traffic & Orders'],['Sessions','sessions','num',true],['Orders','orders','num',true],['Conversion Rate','cvr','pct2',true],['AOV','aov','money2',true],['Returning Cust. Rate','returningRate','pct',true],['SEC','Sales Breakdown'],['Gross Sales','grossSales','money',true],['Discounts','discounts','money',false],['Returns','returns','money',false],['Net Sales','netSales','money',true],['Total Sales','totalSales','money',true],['Contribution','contribution','money',true]];
+const GOOG=[['SEC','Delivery'],['Cost','cost','money',null],['Impressions','impressions','num',true],['Clicks','clicks','num',true],['CTR','ctr','pct2',true],['Avg. CPC','avgCpc','money2',false],['Avg. CPM','avgCpm','money2',false],['SEC','Conversions'],['Conversions','conversions','num',true],['Conv. Value','convValue','money',true],['Cost / Conv.','costPerConv','money2',false],['Conv. Rate','convRate','pct2',true],['ROAS','roas','mult',true]];
+
+/* ============ RENDERERS ============ */
+function kpiCard(lab,c,p,fmt,goodUp,sparkArr){const z=fmt==='money'?money(0):fmt==='money2'?money(0,2):fmt==='mult'?'0.00x':fmt==='pct'?'0.0%':'0';return `<div class="card kpi reveal"><div class="lab">${lab}</div><div class="val" data-val="${c}" data-fmt="${fmt}">${z}</div><div class="row">${deltaTag(c,p,goodUp)}${sparkArr?spark(sparkArr):''}</div></div>`;}
+function renderOverview(){const k=C.biz,kp=Q.biz,dir=k.revenue>=kp.revenue,d=decompose();const last=GEN.labels[LAST],prev=GEN.labels[LAST-1];
+ $('#overview').innerHTML=`<div class="hero reveal"><div class="lead">Latest move · ${last} vs ${prev}</div>
+  <h2>Revenue ${dir?'grew':'fell'} <b class="tag ${dir?'':'dn'}">${dir?'+':'−'}${Math.abs(chg(k.revenue,kp.revenue)*100).toFixed(1)}%</b> to <b>${money(k.revenue)}</b>. Largest driver: <b class="tag ${d[0].sign>0?'':'dn'}">${d[0].name} ${d[0].sign>0?'+':'−'}${money(Math.abs(d[0].val))}</b>.</h2>
+  <div class="mini"><div>Total Spend<b>${money(k.totalSpend)}</b></div><div>Blended MER<b>${mult(k.mer)}</b></div><div>Orders<b>${num(k.orders)}</b></div><div>Contribution<b style="color:${k.contribution>=0?'var(--pos)':'var(--neg)'}">${money(k.contribution)}</b></div></div></div>
+  <div class="grid g4">${kpiCard('Revenue',k.revenue,kp.revenue,'money',true,COMP.map(c=>c.biz.revenue))}${kpiCard('Ad Spend',k.totalSpend,kp.totalSpend,'money',false,COMP.map(c=>c.biz.totalSpend))}${kpiCard('Blended MER',k.mer,kp.mer,'mult',true,COMP.map(c=>c.biz.mer))}${kpiCard('Conversion Rate',k.cvr,kp.cvr,'pct',true,COMP.map(c=>c.biz.cvr))}</div>
+  <div class="sectit">Business Metrics — Full Timeline <small>${GEN.range}</small></div>${HINT}${matrix(BIZ,'biz')}
+  <div class="sectit">Revenue vs Spend</div><div class="card chart-card reveal"><h4>Trend across all ${GEN.labels.length} periods <span>${GEN.range}</span></h4><div class="legend"><span><i style="background:var(--blue)"></i>Revenue</span><span><i style="background:var(--neg)"></i>Ad Spend</span></div>${areaChart([{data:COMP.map(c=>c.biz.revenue),color:'var(--blue)'},{data:COMP.map(c=>c.biz.totalSpend),color:'var(--neg)'}],GEN.labels,'ov')}</div>`;}
+function funnelHTML(stages){const vals=stages.map(s=>s.cur),mx=Math.max(...vals),mn=Math.min(...vals),lo=Math.log(mn||1),hi=Math.log(mx||1);
+ return stages.map((s,i)=>{const w=hi>lo?8+(Math.log(s.cur||1)-lo)/(hi-lo)*92:100;let conv='';if(s.rate!=null){const cls=s.rChg>=0?'up':'dn';conv=`<div class="conv"><span>${s.toName} → ${s.name}</span><span class="pc">${pct(s.rate)}</span><span class="d ${cls}">${s.rChg>=0?'▲':'▼'} ${Math.abs(s.rChg*100).toFixed(1)}%</span>${s.warn?'<span class="flag">◀ bottleneck</span>':''}</div>`;}return `<div class="stage ${s.warn?'warn':''}"><div class="srow"><span class="nm">${s.name}</span><span class="ct">${num(s.cur)}</span></div><div class="track"><div class="fill" style="width:${w.toFixed(1)}%;transition-delay:${i*80}ms"></div></div>${conv}</div>`;}).join('');}
+function renderRoot(){const stages=funnelStages(),d=decompose(),mxF=stages[0].cur,k=C.biz,kp=Q.biz,tot=d.reduce((a,b)=>a+Math.abs(b.val),0)||1,warn=stages.find(s=>s.warn);const last=GEN.labels[LAST],prev=GEN.labels[LAST-1];
+ $('#rootcause').innerHTML=`<div class="hint"><b>Diagnosis compares ${last} vs ${prev}.</b> Use the channel tabs to see the full week-by-week trend behind each number.</div><div class="grid g2">
+  <div><div class="sectit" style="margin-top:0">Conversion Funnel <small>${last}</small></div><div class="card reveal" style="padding:22px"><div class="funnel">
+  ${funnelHTML(stages)}
+  </div></div></div>
+  <div><div class="sectit" style="margin-top:0">Diagnosis</div><div class="diag reveal"><div class="h">Why revenue ${k.revenue>=kp.revenue?'rose':'fell'} ${Math.abs(chg(k.revenue,kp.revenue)*100).toFixed(1)}%</div>
+  ${d.map((x,i)=>`<div class="cause ${i===0?'primary':''}"><div class="rk">${i+1}</div><div class="tx"><b>${x.name}</b> ${x.sign>0?'lifted':'dragged'} revenue<small>${x.name==='Sessions'?'Traffic volume':x.name==='Conversion Rate'?'Funnel efficiency':'Basket size'}</small></div><div class="amt ${x.sign>0?'up':'dn'}">${x.sign>0?'+':'−'}${money(Math.abs(x.val))}</div></div>`).join('')}
+  <div class="cause"><div class="rk" style="background:var(--neg)">!</div><div class="tx"><b>Funnel bottleneck:</b> ${warn?warn.toName+' → '+warn.name:'none'}<small>Largest stage-conversion drop</small></div></div></div>
+  <div class="card chart-card reveal" style="margin-top:16px"><h4>Revenue change decomposition</h4><table class="matrix" style="margin-top:8px;width:100%"><tbody>${d.map(x=>`<tr><td class="mname" style="position:static;min-width:auto">${x.name}</td><td style="text-align:right;color:${x.sign>0?'var(--pos)':'var(--neg)'}">${x.sign>0?'+':'−'}${money(Math.abs(x.val))}</td></tr>`).join('')}<tr><td class="mname" style="position:static;min-width:auto"><b>Net change</b></td><td style="text-align:right"><b>${k.revenue-kp.revenue>=0?'+':'−'}${money(Math.abs(k.revenue-kp.revenue))}</b></td></tr></tbody></table></div></div></div>`;}
+function chTab(id,channel,rows,kpis,title){const k=C[channel],kp=Q[channel];
+ $('#'+id).innerHTML=`<div class="grid g4">${kpis.map(x=>kpiCard(x[0],k[x[1]],kp[x[1]],x[2],x[3],COMP.map(c=>c[channel][x[1]]))).join('')}</div>
+  <div class="sectit">${title} — Full Timeline <small>${GEN.range}</small></div>${HINT}${matrix(rows,channel)}`;}
+function renderMetaTop(){chTab('metatop','meta',MTOP,[['Amount Spent','spend','money',false],['CPM','cpm','money2',false],['CTR','ctr','pct2',true],['Hook Rate','hookRate','pct',true]],'Top of Funnel Metrics');}
+function renderMetaLow(){chTab('metalow','meta',MLOW,[['ATC Rate','atcRate','pct',true],['Purchases','purchases','num',true],['CPA','cpa','money2',false],['ROAS','roas','mult',true]],'Lower Funnel Metrics');
+ const stages=funnelStages(),mxF=stages[0].cur;$('#metalow').insertAdjacentHTML('beforeend',`<div class="sectit">Funnel Flow <small>${GEN.labels[LAST]}</small></div><div class="card reveal" style="padding:22px"><div class="funnel">${funnelHTML(stages)}</div></div>`);
+ const el=$('#metalow');el.querySelectorAll('.reveal').forEach((x,i)=>x.style.animationDelay=(i*65)+'ms');}
+function renderShopify(){chTab('shopify','shop',SHOP,[['Total Sales','totalSales','money',true],['Sessions','sessions','num',true],['Conversion Rate','cvr','pct',true],['AOV','aov','money2',true]],'Store Metrics');}
+function renderGoogle(){chTab('google','goog',GOOG,[['Cost','cost','money',false],['Conversions','conversions','num',true],['Conv. Value','convValue','money',true],['ROAS','roas','mult',true]],'Google Ads Metrics');}
+let prodLevel='product';
+function setProdLevel(l){prodLevel=l;renderProducts();const el=$('#products');el.querySelectorAll('.reveal').forEach((x,i)=>x.style.animationDelay=(i*55)+'ms');}
+window.setProdLevel=setProdLevel;
+function renderProducts(){const items=prodLevel==='type'?aggregate(GEN.productSeries,x=>x.type,x=>x.type):GEN.productSeries.map(p=>({label:p.name,vals:p.vals}));const head=prodLevel==='type'?'Product Type':'Product';
+ const seg=`<div class="seg" style="margin:0 0 14px;width:max-content">${[['product','By Product'],['type','By Type']].map(([l,t])=>`<button onclick="setProdLevel('${l}')" class="${prodLevel===l?'on':''}">${t}</button>`).join('')}</div>`;
+ $('#products').innerHTML=`<div class="sectit" style="margin-top:0">Revenue by ${head} — Full Timeline <small>${GEN.range}</small></div>${seg}${HINT}${matrixItems(items,'money',head)}`;}
+function renderLanding(){$('#landing').innerHTML=`<div class="sectit" style="margin-top:0">Sessions by Landing Page — Full Timeline <small>${GEN.range}</small></div>${HINT}${matrixItems(GEN.landingSeries,'num','Landing Page')}`;}
+function statCard(lab,val,fmt){const z=fmt==='money'?money(0):fmt==='mult'?'0.00x':fmt==='pct'?'0.0%':'0';return `<div class="card kpi reveal"><div class="lab">${lab}</div><div class="val" data-val="${val}" data-fmt="${fmt}">${z}</div></div>`;}
+function renderDPA(){const rows=GEN.productDPA;const T=rows.reduce((a,r)=>({spend:a.spend+r.spend,metaRev:a.metaRev+r.metaRev,shopRev:a.shopRev+r.shopRev,purch:a.purch+r.purch}),{spend:0,metaRev:0,shopRev:0,purch:0});
+ const body=rows.map(r=>{const sc=r.metaShare>=0.5?'up':r.metaShare>=0.3?'flat':'dn';return `<tr><td class="mname lead">${r.name}<div style="font-size:10px;color:var(--faint);font-weight:500">${r.type}</div></td><td>${money(r.spend)}</td><td>${money(r.metaRev)}</td><td class="cur">${mult(r.roas)}</td><td>${money(r.cpm,2)}</td><td>${money(r.cpa,2)}</td><td>${num(r.purch)}</td><td>${money(r.shopRev)}</td><td><span class="delta ${sc}" style="font-size:11px">${pct(r.metaShare)}</span></td></tr>`;}).join('');
+ $('#metadpa').innerHTML=`<div class="grid g4">${statCard('Total Meta Spend',T.spend,'money')}${statCard('Meta-Driven Revenue',T.metaRev,'money')}${statCard('Catalog ROAS',T.metaRev/T.spend,'mult')}${statCard('Meta % of Store Revenue',T.metaRev/T.shopRev,'pct')}</div>
+  <div class="hint" style="margin-top:22px"><b>Dynamic Product Ads / Catalog — totals across ${GEN.range}.</b> <b>Meta Revenue</b> is what Meta drove for each product; <b>Shopify Revenue</b> is that product's total store sales; <b>Meta % of Store</b> shows how dependent each product is on Meta. No weekly breakdown — this is the overall view.</div>
+  <div class="mwrap reveal"><table class="matrix"><thead><tr><th class="mname">Product</th><th>Meta Spend</th><th>Meta Revenue</th><th class="cur">Meta ROAS</th><th>CPM</th><th>CPA</th><th>Purchases</th><th>Shopify Revenue</th><th>Meta % of Store</th></tr></thead><tbody>${body}</tbody></table></div>`;}
+function geoItems(){const g=GEN.geoSeries;if(geoLevel==='city')return g.map(x=>({label:`${x.city} · ${x.region}, ${x.country}`,vals:x.vals}));if(geoLevel==='region')return aggregate(g,x=>x.region+'|'+x.country,x=>`${x.region}, ${x.country}`);return aggregate(g,x=>x.country,x=>x.country);}
+function renderGeo(){const items=geoItems();const head=geoLevel==='city'?'Location':geoLevel==='region'?'Region':'Country';
+ const seg=`<div class="seg" style="margin:0 0 14px;width:max-content">${[['city','City'],['region','Region'],['country','Country']].map(([l,t])=>`<button onclick="setGeoLevel('${l}')" class="${geoLevel===l?'on':''}">${t}</button>`).join('')}</div>`;
+ $('#geo').innerHTML=`<div class="sectit" style="margin-top:0">Revenue by ${head} — Full Timeline <small>${GEN.range}</small></div>${seg}${HINT}${matrixItems(items,'money',head)}`;}
+
+const RENDER={overview:renderOverview,rootcause:renderRoot,metatop:renderMetaTop,metalow:renderMetaLow,metadpa:renderDPA,shopify:renderShopify,products:renderProducts,landing:renderLanding,google:renderGoogle,geo:renderGeo};
+const TITLES={overview:['Executive Overview','Business health across the full timeline'],rootcause:['Root Cause Analysis','Latest period diagnosis'],metatop:['Meta · Top of Funnel','Delivery, clicks and creative'],metalow:['Meta · Lower Funnel','Cart, checkout and purchase'],metadpa:['Meta · DPA / Catalog','Product-level Meta revenue vs Shopify'],shopify:['Shopify','Store and conversion performance'],products:['Products','Revenue by product or type over time'],landing:['Landing Pages','Sessions by landing page over time'],google:['Google Ads','Search and shopping'],geo:['Geography','Revenue by location over time']};
+function countUp(el){const t=parseFloat(el.dataset.val),f=el.dataset.fmt,dur=800,st=performance.now();function fr(ts){let p=Math.min((ts-st)/dur,1);p=1-Math.pow(1-p,3);const v=t*p;el.textContent=f==='money'?money(v):f==='money2'?money(v,2):f==='mult'?mult(v):f==='pct'?pct(v):num(v);if(p<1)requestAnimationFrame(fr);}requestAnimationFrame(fr);}
+function animateNow(view){view.querySelectorAll('.reveal').forEach((el,i)=>el.style.animationDelay=(i*55)+'ms');setTimeout(()=>view.querySelectorAll('[data-val]').forEach(countUp),100);}
+let CURV='overview';
+function show(v){CURV=v;document.querySelectorAll('.view').forEach(s=>s.classList.remove('on'));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));RENDER[v]();const el=$('#'+v);el.classList.add('on');$('#vtitle').textContent=TITLES[v][0];$('#vsub').textContent=TITLES[v][1];animateNow(el);}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v);});
+$('#seg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));await recompute();$('#cmp').textContent=GEN.range;show(CURV);});
+function connectSheet(){let v=prompt('Paste your Google Sheet link or ID (leave blank to disconnect and show sample data):',SHEET_ID);if(v===null)return;const m=v.match(/\/d\/([a-zA-Z0-9-_]+)/);SHEET_ID=m?m[1]:v.trim();try{localStorage.setItem('gf_sheet_id',SHEET_ID);}catch(e){}SHEET_CACHE=null;const r=$('#reload');if(r)r.classList.add('spin');recompute().then(()=>{$('#cmp').textContent=GEN.range;if(r)r.classList.remove('spin');show(CURV);});}
+$('#connect').addEventListener('click',connectSheet);
+$('#reload').addEventListener('click',async()=>{const btn=$('#reload');btn.classList.add('spin');SHEET_CACHE=null;await recompute();$('#cmp').textContent=GEN.range;btn.classList.remove('spin');show(CURV);});
+(async function boot(){await recompute();$('#cmp').textContent=GEN.range;$('#vsub').textContent=GEN.sub;show('overview');})();
+</script>
+</body>
+</html>
